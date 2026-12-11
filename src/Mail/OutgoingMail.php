@@ -18,6 +18,7 @@ final readonly class OutgoingMail
      * @param  string  $subject  the subject when this starts a thread
      * @param  string  $subjectTag  a marker every subject carries so an answer can be matched, such as a ticket's "[#123]"
      * @param  ?InboundMail  $answered  the message in the mailbox this answers; none when it starts a thread
+     * @param  list<string>  $cc  the addresses it is copied to
      */
     public function __construct(
         public array $to,
@@ -25,6 +26,7 @@ final readonly class OutgoingMail
         public string $subject,
         public string $subjectTag,
         public ?InboundMail $answered = null,
+        public array $cc = [],
     ) {}
 
     /**
@@ -76,6 +78,10 @@ final readonly class OutgoingMail
             ->subject($this->subjectLine())
             ->text($this->bodyText)
             ->html($this->bodyHtml());
+
+        if ([] !== $this->cc) {
+            $email->cc(...$this->cc);
+        }
 
         $answeredId = $this->answered?->messageId;
 

@@ -57,6 +57,17 @@ it('builds a new thread as a whole email with an id of its own', function (): vo
         ->and($email->getHeaders()->getHeaderBody('Message-ID'))->toBe([OutgoingMail::messageId($email)]);
 });
 
+it('copies the email to the cc addresses, and to nobody when there are none', function (): void {
+    $copied = (new OutgoingMail(['kim@acme.test'], 'Hello', 'Printer offline', '[#12]', cc: ['jo@acme.test', 'it@acme.test']))
+        ->toEmail(new Address('help@helpdesk.test'));
+    $plain = (new OutgoingMail(['kim@acme.test'], 'Hello', 'Printer offline', '[#12]'))
+        ->toEmail(new Address('help@helpdesk.test'));
+
+    expect(array_map(fn (Address $address): string => $address->getAddress(), $copied->getCc()))->toBe(['jo@acme.test', 'it@acme.test'])
+        ->and($plain->getCc())->toBe([])
+        ->and($plain->getHeaders()->has('Cc'))->toBeFalse();
+});
+
 it('builds a reply that names the message it answers and the thread before it', function (): void {
     $answered = new InboundMail('outside-1', 'msg-1@acme.test', references: ['msg-0@acme.test'], subject: 'Printer offline');
     $headers = (new OutgoingMail(['kim@acme.test'], 'Which printer?', 'A ticket title', '[#12]', $answered))
